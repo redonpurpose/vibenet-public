@@ -2,6 +2,12 @@
 
 VibeNet is a human-directed, AI-assisted, quality-gated production practice for turning research, creative briefs, and media ideas into reviewable artifacts.
 
+It is built to answer one question:
+
+```text
+What is real, what is hype, and what actually works in AI right now?
+```
+
 This public repository is a sanitized overview and showcase. The private operating workspace remains private. This repo does not include agent prompts, runtime configuration, orchestration logic, validators, raw logs, private customer material, asset-generation prompts, or unpublished research internals.
 
 ## VibeTribe
@@ -56,4 +62,3 @@ This repository intentionally excludes:
 - proprietary agent prompts, behavior files, validators, scoring rules, and orchestration logic
 - unpublished research packet internals, failure notes, verdict internals, and asset-generation prompts
 - pricing, sales strategy, and commercial planning unless explicitly approved for publication
-
