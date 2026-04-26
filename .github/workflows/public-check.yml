@@ -1,0 +1,64 @@
+name: Public Repository Check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-check:
+    name: Public-safe validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate public repository boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking required public files..."
+          test -f README.md
+          test -f docs/SHOWCASE.md
+
+          markdown_count="$(git ls-files '*.md' | wc -l | tr -d ' ')"
+          if [ "${markdown_count}" -lt 2 ]; then
+            echo "Expected at least README.md and docs/SHOWCASE.md markdown files."
+            exit 1
+          fi
+
+          echo "Checking forbidden private paths..."
+          forbidden_paths=(
+            "agents"
+            "system"
+            "scripts"
+            "vibe_vault"
+            "integrations/ssl"
+            ".env"
+          )
+
+          for path in "${forbidden_paths[@]}"; do
+            if git ls-files --error-unmatch "$path" "$path/" "$path/**" >/dev/null 2>&1; then
+              echo "Forbidden private path found: $path"
+              exit 1
+            fi
+          done
+
+          echo "Checking for high-confidence secret patterns..."
+          secret_regex='(-----BEGIN (RSA |DSA |EC |OPENSSH |PGP )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9_]{36,}|github_pat_[A-Za-z0-9_]{80,}|sk-[A-Za-z0-9]{32,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35})'
+
+          if git grep -nIE "$secret_regex" -- . \
+            ':!.github/workflows/public-check.yml'; then
+            echo "High-confidence secret-like value found."
+            exit 1
+          fi
+
+          echo "Public repository checks passed."
